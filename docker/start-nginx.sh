@@ -32,6 +32,18 @@ then
     sed -i -r "s/[a-zA-Z]+\.BBS_URL/\"${BBS_SCHEME_BASE}:\/\/${BBS_BASE}\"/g" /var/www/app/gazebo/assets/*.js
   fi
 
+  if [ -n "${CODECOV_GH_APP}" ]; then
+    case "${CODECOV_GH_APP}" in
+      *[!A-Za-z0-9-]*)
+        echo "CODECOV_GH_APP is not a valid GitHub App slug; keeping the default" >&2
+        ;;
+      *)
+        echo "Setting GitHub App slug to ${CODECOV_GH_APP}"
+        sed -i "s#<head>#<head><script>window.configEnv=window.configEnv||{};window.configEnv.GH_APP=\"${CODECOV_GH_APP}\";</script>#" /var/www/app/gazebo/index.html
+        ;;
+    esac
+  fi
+
   export DOLLAR='$'
   if [ "$CODECOV_FRONTEND_IPV6_DISABLED" ]; then
     echo 'Codecov frontend ipv6 disabled'
